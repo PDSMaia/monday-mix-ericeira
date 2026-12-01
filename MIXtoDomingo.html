@@ -155,6 +155,12 @@ details.regras ul,details.regras ol{margin:10px 0 0 20px;font-size:13px;line-hei
         <button class="btn btn-sm" onclick="limparForm()">Limpar</button>
       </div>
       <p class="note" style="margin:0 0 4px;">Inscrição individual, metade senhoras e metade cavalheiros. A ordem de inscrição de cada género define as duplas e os campos da Ronda 1.</p>
+      <label for="bulk-msg" style="display:block;margin:10px 0 4px;">Colar a mensagem de inscrições (WhatsApp) — só se leem as linhas numeradas a seguir a "F" (senhoras) e "M" (cavalheiros)</label>
+      <textarea id="bulk-msg" rows="6" placeholder="F&#10;1️⃣ Ana Silva&#10;2️⃣ Maria Costa&#10;...&#10;&#10;M&#10;1️⃣ João Silva&#10;2️⃣ Pedro Costa&#10;..."></textarea>
+      <div style="display:flex;gap:8px;margin:6px 0 10px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="importarMensagem()">Importar mensagem</button>
+        <span id="bulk-info" style="font-size:12px;color:#888780;"></span>
+      </div>
       <div class="switch-row">
         <input type="checkbox" id="chk-exterior" checked onchange="renderForm()"/>
         <label for="chk-exterior">Campo exterior disponível</label>
@@ -163,22 +169,10 @@ details.regras ul,details.regras ol{margin:10px 0 0 20px;font-size:13px;line-hei
       <div class="insc-cols">
         <div>
           <div class="col-title"><span class="g gf">♀</span> Senhoras</div>
-          <label>Importar lista (podes colar a mensagem toda: só é lido entre "Players:" e "Extras:")</label>
-          <textarea id="bulk-F" rows="3" placeholder="1️⃣ Ana Silva&#10;2️⃣ Maria Costa&#10;..."></textarea>
-          <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="importarLista('F')">Importar senhoras</button>
-            <span id="bulk-info-F" style="font-size:11px;color:#888780;"></span>
-          </div>
           <div class="insc-list" id="insc-F"></div>
         </div>
         <div>
           <div class="col-title"><span class="g gm">♂</span> Cavalheiros</div>
-          <label>Importar lista (podes colar a mensagem toda: só é lido entre "Players:" e "Extras:")</label>
-          <textarea id="bulk-M" rows="3" placeholder="1️⃣ João Silva&#10;2️⃣ Pedro Costa&#10;..."></textarea>
-          <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap;">
-            <button class="btn btn-sm" onclick="importarLista('M')">Importar cavalheiros</button>
-            <span id="bulk-info-M" style="font-size:11px;color:#888780;"></span>
-          </div>
           <div class="insc-list" id="insc-M"></div>
         </div>
       </div>
@@ -606,32 +600,52 @@ function renderForm(){
 }
 function setRasc(g,i,v){(g==='F'?rascF:rascM)[i].nome=v;}
 
-function limparLinha(l){
-  return l.replace(/^[\s\u{1F3BE}\u{1F51F}0-9️⃣().:\-–—•*#]+/u,'').trim();
+// Lê a mensagem de inscrições do WhatsApp. Só contam as linhas numeradas (1️⃣ Nome, 2. Nome, ...) e o que
+// vier depois do número é o nome; títulos, data, "Suplentes:", "Vamos!" e afins são ignorados.
+// Depois de uma linha "F" vêm as senhoras, depois de uma linha "M" os cavalheiros.
+const RE_NUM=/^(?:(?:\d\uFE0F?\u20E3)+|\u{1F51F}|\d{1,2}\s*[.)\-:–])\s*(.*)$/u;
+function lerMensagem(raw){
+  const r={F:[],M:[],ignoradas:[]};
+  let sec=null,naSupl=false;
+  raw.split(/\r?\n/).forEach(l=>{
+    const t=l.replace(/[*_~`]/g,'').trim();
+    if(!t)return;
+    if(/^(f|senhoras?|damas?)\s*:?$/i.test(t)){sec='F';naSupl=false;return;}
+    if(/^(m|cavalheiros?|homens?)\s*:?$/i.test(t)){sec='M';naSupl=false;return;}
+    if(/^suplentes?\s*:?\s*$/i.test(t)){naSupl=true;return;}
+    if(!sec)return;
+    const mm=RE_NUM.exec(t);
+    if(mm){
+      const nome=mm[1].replace(/\s+/g,' ').trim();
+      if(/\p{L}/u.test(nome))r[sec].push(nome);
+      return;
+    }
+    if(naSupl&&/\p{L}/u.test(t)&&!/^vamos/i.test(t))r.ignoradas.push(t);   // suplente sem número
+  });
+  return r;
 }
-// Reduz uma linha a letras/numeros para comparar com "players"/"extras"
-// sem depender de maiusculas, acentos, emojis ou pontuacao.
-const soLetras=s=>norm(s).replace(/[^a-z0-9]/g,'');
-function importarLista(g){
-  const raw=document.getElementById('bulk-'+g).value||'';
-  const linhas=raw.split(/\r?\n/);
-  // Se a mensagem trouxer os marcadores "Players:"/"Extras:" so se le o bloco entre eles
-  // - os Extras (lista de espera) e o rodape ficam sempre de fora.
-  const iP=linhas.findIndex(l=>soLetras(l)==='players');
-  let iE=-1;
-  for(let i=(iP>=0?iP+1:0);i<linhas.length;i++){if(soLetras(linhas[i])==='extras'){iE=i;break;}}
-  const bloco=linhas.slice(iP>=0?iP+1:0, iE>=0?iE:linhas.length);
-  let nomes=bloco.map(limparLinha).filter(n=>n.length>1);
-  const info=document.getElementById('bulk-info-'+g);
-  if(!nomes.length){info.textContent='Nada para importar.';return;}
-  const excesso=nomes.length>N_MAX_PG?nomes.length-N_MAX_PG:0;
-  nomes=nomes.slice(0,N_MAX_PG);
-  const nova=branco(N_MAX_PG);
-  nomes.forEach((n,i)=>nova[i]={nome:n});
-  if(g==='F') rascF=nova; else rascM=nova;
+function importarMensagem(){
+  const raw=document.getElementById('bulk-msg').value||'';
+  const info=document.getElementById('bulk-info');
+  const L=lerMensagem(raw);
+  if(!L.F.length&&!L.M.length){info.textContent='Não encontrei listas: a mensagem deve ter uma linha "F" e uma linha "M", com os nomes numerados.';return;}
+  const avisos=[];
+  ['F','M'].forEach(g=>{
+    if(L[g].length>N_MAX_PG){avisos.push(`${L[g].length-N_MAX_PG} ${g==='F'?'senhora(s)':'cavalheiro(s)'} a mais ignorado(s)`);L[g]=L[g].slice(0,N_MAX_PG);}
+    const nova=branco(N_MAX_PG);
+    L[g].forEach((n,i)=>{nova[i]={nome:n};});
+    if(g==='F')rascF=nova;else rascM=nova;
+  });
+  // 4 campos só com pelo menos 8 + 8; caso contrário 3 campos (o interruptor pode ser mudado à mão)
+  const quatro=L.F.length>=8&&L.M.length>=8;
+  document.getElementById('chk-exterior').checked=quatro;
   renderForm();
   const pg=modoForm().pg;
-  info.textContent=`${nomes.length} nomes importados.`+(excesso?` ${excesso} linha(s) a mais ignoradas.`:'')+(nomes.length<pg?` Faltam ${pg-nomes.length}.`:'');
+  let t=`${L.F.length} senhoras e ${L.M.length} cavalheiros importados → ${quatro?4:3} campos.`;
+  if(L.F.length<pg||L.M.length<pg)t+=` Faltam ${Math.max(0,pg-L.F.length)} senhoras e ${Math.max(0,pg-L.M.length)} cavalheiros.`;
+  if(L.ignoradas.length)t+=` Sem número, não importado(s): ${L.ignoradas.join(', ')}.`;
+  if(avisos.length)t+=' '+avisos.join('; ')+'.';
+  info.textContent=t;
 }
 
 function limparForm(){
