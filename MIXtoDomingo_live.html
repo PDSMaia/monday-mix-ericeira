@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0B1110"/>
+<title>1º MIXto de Domingo — ao vivo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap"/>
+<style>
+:root{
+  --ground:#0B1110;--surface:#131C1A;--surface-2:#1B2724;--line:#26332F;--line-soft:#1E2A27;
+  --ink:#E9F1EE;--ink-2:#A8BCB6;--ink-3:#6F847E;
+  --live:#35E39B;--down:#FF6B6B;--gold:#F2C14C;--silver:#C3CEC9;--bronze:#E08A5B;
+  --c1:#35E39B;--c2:#5AA9FF;--c3:#F2B24C;--c4:#B98CFF;
+  --disp:'Barlow Condensed','Oswald','Arial Narrow',system-ui,sans-serif;
+  --body:'Barlow','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.app{max-width:640px;margin:0 auto;padding:1.25rem 14px 3.5rem;}
+
+.header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(140deg,#8FF6D2,var(--live) 45%,#0F6E56);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-inner{width:20px;height:20px;border:2.5px solid #0B1110;border-radius:50%;position:relative;}
+.logo-inner::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9px;height:2px;background:#0B1110;border-radius:2px;}
+h1{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);line-height:1.2;}
+.subtitle{font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:1.25rem;}
+.tab{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);cursor:pointer;border:0;background:none;border-radius:8px;padding:9px 4px;margin:0;white-space:nowrap;transition:color .15s,background .15s;}
+.tab:hover{color:var(--ink-2);}
+.tab.active{background:var(--surface-2);color:var(--ink);}
+.section{display:none;}.section.active{display:block;}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:14px;}
+.card-title{font-family:var(--disp);font-weight:600;font-size:15px;color:var(--ink);margin-bottom:12px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap;}
+
+label{font-family:var(--disp);font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px;}
+input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--ink);outline:none;font-family:var(--body);}
+input[type=text]:focus{border-color:var(--live);box-shadow:0 0 0 2px rgba(53,227,155,.18);}
+textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:var(--body);background:var(--surface-2);color:var(--ink);outline:none;resize:vertical;line-height:1.5;}
+textarea:focus{border-color:var(--live);box-shadow:0 0 0 2px rgba(53,227,155,.18);}
+textarea::placeholder,input::placeholder{color:var(--ink-3);}
+
+.btn{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);transition:background .12s,color .12s,transform .1s;font-family:var(--body);}
+.btn:hover{color:var(--ink);border-color:var(--ink-3);}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--live);color:var(--ground);border-color:var(--live);}
+.btn-primary:hover{background:#2ccf8c;border-color:#2ccf8c;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-danger{color:var(--down);border-color:transparent;background:transparent;}
+.btn-danger:hover{background:rgba(255,107,107,.12);}
+.btn-icon{padding:3px 7px;font-size:12px;line-height:1.2;}
+
+.insc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(max-width:520px){.insc-grid{grid-template-columns:1fr;}}
+.insc-row{background:var(--surface-2);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;}
+.insc-num{font-family:var(--disp);font-size:11px;font-weight:700;color:var(--live);text-align:center;}
+
+.ordem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+@media(max-width:520px){.ordem-grid{grid-template-columns:1fr;}}
+.pl-row{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface-2);margin-bottom:5px;font-size:13px;color:var(--ink-2);}
+.pl-ord{font-size:11px;color:var(--ink-3);text-align:center;font-variant-numeric:tabular-nums;}
+.pl-nome{font-weight:600;color:var(--ink);}
+.court-head{font-family:var(--disp);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px;font-weight:600;}
+.court-head:first-child{margin-top:0;}
+
+.ronda-block{margin-bottom:1.25rem;}
+.ronda-title{font-family:var(--disp);font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ronda-badge{font-family:var(--disp);font-size:11px;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);font-weight:600;text-transform:none;letter-spacing:0;border:1px solid var(--line);}
+.ronda-badge.ok{background:rgba(53,227,155,.12);color:var(--live);border-color:rgba(53,227,155,.3);}
+
+.partida-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px 11px 17px;margin-bottom:8px;overflow:hidden;}
+.partida-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--court,var(--line));}
+.partida-top{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap;}
+.campo-badge{font-family:var(--disp);font-size:11px;padding:2px 9px;border-radius:999px;font-weight:600;letter-spacing:.03em;}
+.c1{background:rgba(53,227,155,.14);color:var(--c1);}.c2{background:rgba(90,169,255,.14);color:var(--c2);}
+.c3{background:rgba(242,178,76,.16);color:var(--c3);}.c4{background:rgba(185,140,255,.16);color:var(--c4);}
+.tier{font-size:10px;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+.badge-done{background:rgba(53,227,155,.12);color:var(--live);font-size:11px;padding:2px 9px;border-radius:999px;font-weight:600;}
+.badge-pending{background:var(--surface-2);color:var(--ink-3);font-size:11px;padding:2px 9px;border-radius:999px;}
+.match-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
+.team-left{font-family:var(--disp);font-size:14.5px;font-weight:600;color:var(--ink-2);line-height:1.35;}
+.team-right{font-family:var(--disp);font-size:14.5px;font-weight:600;color:var(--ink-2);line-height:1.35;text-align:right;}
+.score-center{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.score-inp{width:34px;padding:4px 2px;text-align:center;border:1px solid var(--line);border-radius:8px;font-family:var(--disp);font-size:16px;font-weight:700;background:var(--surface-2);color:var(--ink);outline:none;}
+.score-inp:focus{border-color:var(--live);}
+.score-sep{font-size:14px;color:var(--ink-3);}
+.partida-footer{display:flex;align-items:center;margin-top:8px;gap:8px;}
+
+.cl-table{width:100%;border-collapse:collapse;font-size:13px;}
+.cl-table th{font-family:var(--disp);padding:0 9px 8px;font-weight:600;color:var(--ink-3);border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.07em;text-transform:uppercase;text-align:left;}
+.cl-table th.r{text-align:right;}
+.cl-table td{padding:9px;border-bottom:1px solid var(--line-soft);color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.cl-table td.r{text-align:right;}
+.cl-table tr:last-child td{border-bottom:none;}
+.pos-badge{font-family:var(--disp);font-weight:700;font-size:14px;display:inline-block;width:20px;text-align:center;}
+.p1{color:var(--gold);}.p2{color:var(--silver);}.p3{color:var(--bronze);}.pn{color:var(--ink-3);}
+.winner-strip{border:1px solid rgba(242,193,76,.4);border-radius:12px;padding:14px 15px;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:12px;background:radial-gradient(120% 100% at 50% 0,rgba(242,193,76,.16),transparent 65%),var(--surface);text-align:center;}
+
+.empty{border:1px dashed var(--line);border-radius:12px;text-align:center;padding:2.2rem 1rem;color:var(--ink-3);font-size:14px;}
+.alert{padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;border:1px solid var(--line);background:var(--surface);}
+.alert-ok{color:var(--live);border-color:rgba(53,227,155,.3);background:rgba(53,227,155,.08);}
+.alert-warn{color:var(--gold);border-color:rgba(242,193,76,.3);background:rgba(242,193,76,.08);}
+.alert-err{color:var(--down);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08);font-weight:500;}
+.note{font-size:11px;color:var(--ink-3);margin-top:8px;padding:6px 10px;background:var(--surface-2);border-radius:8px;}
+.topbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:4px;}
+.livepill{display:inline-flex;align-items:center;gap:6px;font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.05em;color:var(--ink-3);}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--live);animation:pulse 1.9s ease-in-out infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.8);}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;}}
+
+.g{font-weight:700;font-size:14px;line-height:1;}.gf{color:#F28FB5;}.gm{color:#6FB3FF;}
+.muted{font-size:11px;color:var(--ink-3);}
+.tier-warn{background:rgba(242,193,76,.16);color:var(--gold);}
+.dupla-lbl{font-family:var(--disp);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+.class-grid{display:block;}
+.cl-table td.pos{font-weight:600;color:var(--live);}.cl-table td.neg{font-weight:600;color:var(--down);}
+details.regras summary{cursor:pointer;font-family:var(--disp);font-size:15px;font-weight:600;color:var(--ink);}
+details.regras ul,details.regras ol{margin:10px 0 0 20px;font-size:13px;line-height:1.65;color:var(--ink-2);}
+.regras-sub{font-family:var(--disp);font-size:11px;font-weight:600;margin-top:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div class="logo"><div class="logo-inner"></div></div>
+  <div>
+    <h1>1º MIXto de Domingo</h1>
+    <p class="subtitle" id="subtitle">Mix · Sobe e Desce · 16 jogadores (8 senhoras + 8 cavalheiros) · 4 campos · 5 rondas</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="goTab('inscricoes',this)">Inscrições</button>
+  <button class="tab" onclick="goTab('partidas',this)">Partidas</button>
+  <button class="tab" onclick="goTab('class',this)">Classificação</button>
+</div>
+
+<div id="alert-box"></div>
+
+<!-- INSCRIÇÕES -->
+<div class="section active" id="tab-inscricoes">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title" style="margin:0;">Estado do evento</span>
+      <div class="topbar">
+        <span class="livepill"><span class="pulse"></span>ao vivo</span>
+        <button class="btn btn-sm" onclick="reloadState()">↻ Actualizar</button>
+        <span style="font-size:11px;color:var(--ink-3);" id="last-updated"></span>
+      </div>
+    </div>
+    <div id="estado-info" style="font-size:13px;color:var(--ink-3);"></div>
+  </div>
+
+  <div id="sec-ordem" style="display:none;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" style="margin:0;">Jogadores por campo (Ronda 1)</span>
+      </div>
+      <div id="ordem-content"></div>
+      <div id="ordem-actions" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <details class="card regras">
+  <summary>Regras do 1º MIXto de Domingo</summary>
+  <ul>
+    <li><b>Inscrições:</b> quarta-feira, 19:45</li>
+    <li><b>Valor de inscrição semanal:</b> 11 € / 12 € (não sócios do CoolPadel)</li>
+    <li><b>Inscrições individuais:</b> 6 senhoras + 6 cavalheiros (com 4 campos, 8 + 8)</li>
+    <li><b>Nº de campos:</b> 3 ou 4</li>
+    <li>Mix realizado em <b>5 rondas</b> de <b>20 min</b> de jogos</li>
+    <li><b>Sistema:</b> sobe e desce com troca de parceiros</li>
+    <li>Emparelhamento inicial pela <b>ordem de inscrição</b></li>
+    <li><b>Vencedores de cada jornada:</b> o cavalheiro e a senhora com mais vitórias dentro do seu género, com desempate pela diferença entre jogos ganhos e perdidos. Confronto direto como 3.º critério.</li>
+  </ul>
+  <div class="regras-sub">Poucas regras</div>
+  <ol>
+    <li>Cada ronda termina ao som do apito;</li>
+    <li>Ao som do apito:
+      <ul style="list-style:none;margin-left:0;">
+        <li><b>2.1.</b> Se uma jogada estiver em curso (bola no ar) vai até ao fim;</li>
+        <li><b>2.2.</b> Se houver empate puro entre jogos (N-N sem mais nenhuma jogada), joga-se Ponto de Ouro para desempatar, seguindo a mesma sequência de serviços;</li>
+        <li><b>2.3.</b> Se houver empate em jogos, mas estiver um jogo em curso, o resultado desse jogo é considerado como o resultado final do mesmo, determinando assim o desempate.</li>
+      </ul>
+    </li>
+  </ol>
+</details>
+</div>
+
+<!-- PARTIDAS -->
+<div class="section" id="tab-partidas">
+  <div id="partidas-container"></div>
+  <div id="next-round-wrap"></div>
+</div>
+
+<!-- CLASSIFICAÇÃO -->
+<div class="section" id="tab-class">
+  <div id="class-container"></div>
+</div>
+</div>
+
+<script>
+const JSONBIN_KEY='$2a$10$1PIosVcfPwFi.oA0VV1dMuNeylfERzWKTyG4QDy0RQzLu7fQLhvYO';
+const BIN_ID='6b0b981475de94618d32f73f';   // tem de ser o mesmo ID do gestor (MIXtoDomingo.html)
+const viewOnly=true;
+
+const CAMPOS=['Campo Powerade (1)','Campo 2','Campo Stella Artois (3)','Campo Exterior (4)'];
+const CAMPO_CLS=['c1','c2','c3','c4'];
+const N_MAX_PG=8, N_RONDAS=5;      // por género: 8 com 4 campos (16 jogadores) · 6 com 3 campos (12)
+let nCampos=4;                     // 4 = com campo exterior · 3 = sem campo exterior
+const nPG=()=>nCampos*2;           // jogadores de cada género
+const nJog=()=>nCampos*4;
+const GEN={F:{rot:'Senhoras',sym:'♀'},M:{rot:'Cavalheiros',sym:'♂'}};
+const BIN_OK=!/^COLOCAR/.test(BIN_ID);
+const BIN_URL='https://api.jsonbin.io/v3/b/'+BIN_ID;
+
+// Índices globais: senhora k → k · cavalheiro k → nPG()+k. Uma dupla é sempre [senhora, cavalheiro].
+const branco=n=>Array.from({length:n},()=>({nome:''}));
+const pad=a=>Array.from({length:N_MAX_PG},(_,i)=>({nome:a[i]?a[i].nome:''}));
+let senhoras=[], cavalheiros=[];   // [{nome}] — quem joga, por ordem de inscrição
+let supF=[], supM=[];              // suplentes de cada género (só com 3 campos)
+let rascF=branco(N_MAX_PG), rascM=branco(N_MAX_PG);
+let inscricoesFechadas=false;
+let rounds=[];                     // [{matches:[{campo,pair1,pair2,scores,done,repetiu}]}]
+let localVersion=0;
+
+const norm=s=>(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const nomeOf=i=>{const j=i<nPG()?senhoras[i]:cavalheiros[i-nPG()];return j?j.nome:'?';};
+const simb=i=>i<nPG()?'<span class="g gf">♀</span>':'<span class="g gm">♂</span>';
+const parKey=(a,b)=>[a,b].sort((x,y)=>x-y).join('|');
+
+function goTab(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='partidas') renderPartidas();
+  if(id==='class') renderClass();
+  if(id==='inscricoes') renderInscricoes();
+}
+let alertTimer=null;
+function showAlert(msg,type,fixo){
+  const el=document.getElementById('alert-box');
+  el.className='alert alert-'+type;el.textContent=msg;
+  if(alertTimer){clearTimeout(alertTimer);alertTimer=null;}
+  if(!fixo) alertTimer=setTimeout(()=>{el.textContent='';el.className='';},6000);
+}
+function atualizarSubtitulo(nc){
+  const el=document.getElementById('subtitle');
+  if(el) el.textContent=`Mix · Sobe e Desce · ${nc*4} jogadores (${nc*2} senhoras + ${nc*2} cavalheiros) · ${nc} campos · ${N_RONDAS} rondas`;
+}
+
+// ── ORDEM DE INSCRIÇÃO E RONDA 1 ──
+function linhaJog(i,bloq){
+  const g=i<nPG()?'F':'M', p=g==='F'?i:i-nPG();
+  return `<div class="pl-row">
+    <div class="pl-ord">${p+1}</div>
+    <div class="pl-nome">${simb(i)} ${esc(nomeOf(i))}</div>
+    <div style="display:flex;gap:3px;">
+    </div>
+  </div>`;
+}
+function renderOrdem(){
+  const bloq=viewOnly||rounds.length>0;
+  const n=nPG();
+  let html='';
+  for(let c=0;c<nCampos;c++){
+    html+=`<div class="court-head">${CAMPOS[c]}</div><div class="ordem-grid">`;
+    [0,1].forEach(k=>{
+      html+=`<div><div class="dupla-lbl">Dupla ${k?'B':'A'}</div>${linhaJog(2*c+k,bloq)}${linhaJog(n+2*c+k,bloq)}</div>`;
+    });
+    html+='</div>';
+  }
+  if(supF.length||supM.length){
+    const sup=(arr,s)=>arr.map(j=>`<div class="pl-row" style="opacity:.72;"><div class="pl-ord"></div><div class="pl-nome"><span class="g ${s==='♀'?'gf':'gm'}">${s}</span> ${esc(j.nome)}</div><div></div></div>`).join('');
+    html+=`<div class="court-head" style="margin-top:14px;">Suplentes — não jogam</div>`+sup(supF,'♀')+sup(supM,'♂');
+  }
+  document.getElementById('ordem-content').innerHTML=html;
+
+  const act=document.getElementById('ordem-actions');
+  act.innerHTML='';
+}
+
+
+// ── PARTIDAS ──
+function renderPartidas(){
+  const cont=document.getElementById('partidas-container');
+  const nrw=document.getElementById('next-round-wrap');
+  if(!inscricoesFechadas||!rounds.length){
+    cont.innerHTML='<div class="empty">Fecha as inscrições e gera a Ronda 1 no separador "Inscrições".</div>';
+    nrw.innerHTML='';return;
+  }
+  let html='';
+  rounds.forEach((r,ri)=>{
+    const feita=r.matches.every(m=>m.done);
+    const nd=r.matches.filter(m=>m.done).length;
+    html+=`<div class="ronda-block">
+      <div class="ronda-title">Ronda ${ri+1}
+        <span class="ronda-badge ${feita?'ok':''}">${feita?'Completa':nd+' de '+r.matches.length+' registadas'}</span>
+        <span class="ronda-badge">${ri===0?'Ordem de inscrição':'Sobe e desce'}</span>
+      </div>`;
+    r.matches.slice().sort((a,b)=>a.campo-b.campo).forEach(m=>{
+      html+=matchCard(m,ri,r.matches.indexOf(m));
+    });
+    if(!feita&&ri>0) html+='<div class="note">Os pares que chegam a cada campo separam-se: cada senhora joga com o cavalheiro da outra dupla.</div>';
+    html+='</div>';
+  });
+  cont.innerHTML=html;
+
+  const ultima=rounds[rounds.length-1];
+  const completo=rounds.length===N_RONDAS&&ultima.matches.every(m=>m.done);
+  nrw.innerHTML=completo?`<div class="alert alert-ok" style="margin:0;">Jornada completa — vê os vencedores na Classificação.</div>`:'';
+}
+
+function parHTML(p){return `${simb(p[0])} ${esc(nomeOf(p[0]))}<br>${simb(p[1])} ${esc(nomeOf(p[1]))}`;}
+function matchCard(m,ri,mi){
+  const badge=m.done?'<span class="badge-done">Registada</span>':'<span class="badge-pending">Pendente</span>';
+  const id=`m${ri}_${mi}`;
+  return `<div class="partida-card" style="--court:var(--${CAMPO_CLS[m.campo]});">
+    <div class="partida-top">
+      <span class="campo-badge ${CAMPO_CLS[m.campo]}">${CAMPOS[m.campo]}</span>
+      ${badge}
+      ${m.repetiu?'<span class="tier tier-warn">dupla repetida</span>':''}
+    </div>
+    <div class="match-row">
+      <div class="team-left">${parHTML(m.pair1)}</div>
+      <div class="score-center">
+        <input type="text" class="score-inp" id="${id}a" value="${m.scores[0]||''}" placeholder="0" disabled/>
+        <span class="score-sep">–</span>
+        <input type="text" class="score-inp" id="${id}b" value="${m.scores[1]||''}" placeholder="0" disabled/>
+      </div>
+      <div class="team-right">${parHTML(m.pair2)}</div>
+    </div>
+    <div class="partida-footer">
+      <span class="muted">jogos ganhos por dupla</span>
+    </div>
+  </div>`;
+}
+
+
+// ── CLASSIFICAÇÃO (uma por género) ──
+function baseStats(){
+  const st=Array.from({length:nJog()},(_,i)=>({idx:i,v:0,d:0,jg:0,jl:0}));
+  rounds.forEach(r=>r.matches.forEach(m=>{
+    if(!m.done)return;
+    const[s1,s2]=m.scores;
+    m.pair1.forEach(i=>{st[i].jg+=s1;st[i].jl+=s2;if(s1>s2)st[i].v++;else st[i].d++;});
+    m.pair2.forEach(i=>{st[i].jg+=s2;st[i].jl+=s1;if(s2>s1)st[i].v++;else st[i].d++;});
+  }));
+  return st;
+}
+// Confronto direto entre os empatados: só contam as partidas em que dois deles estiveram
+// em lados opostos (num jogo misto, o adversário do mesmo género). Mini-torneio: vitórias,
+// depois diferença de jogos nesses confrontos.
+function confrontoDireto(grupo){
+  const set=new Set(grupo),r=new Map(grupo.map(i=>[i,{w:0,dif:0}]));
+  rounds.forEach(rd=>rd.matches.forEach(m=>{
+    if(!m.done)return;
+    const[s1,s2]=m.scores;
+    [[m.pair1,m.pair2,s1,s2],[m.pair2,m.pair1,s2,s1]].forEach(([A,B,sa,sb])=>{
+      A.forEach(a=>{if(!set.has(a))return;B.forEach(b=>{if(!set.has(b))return;
+        const x=r.get(a);x.dif+=sa-sb;if(sa>sb)x.w++;});});
+    });
+  }));
+  return r;
+}
+// 1.º vitórias · 2.º diferença de jogos (ganhos − perdidos) · 3.º confronto direto
+// (se ainda houver empate, mantém-se a ordem de inscrição).
+function classGenero(g){
+  const n=nPG();
+  const all=baseStats().filter(s=>g==='F'?s.idx<n:s.idx>=n);
+  const dif=s=>s.jg-s.jl;
+  all.sort((a,b)=>b.v-a.v||dif(b)-dif(a)||a.idx-b.idx);
+  const out=[];let i=0;
+  while(i<all.length){
+    let j=i+1;
+    while(j<all.length&&all[j].v===all[i].v&&dif(all[j])===dif(all[i])) j++;
+    const grupo=all.slice(i,j);
+    if(grupo.length>1){
+      const h=confrontoDireto(grupo.map(s=>s.idx));
+      grupo.sort((a,b)=>h.get(b.idx).w-h.get(a.idx).w||h.get(b.idx).dif-h.get(a.idx).dif||a.idx-b.idx);
+    }
+    out.push(...grupo);i=j;
+  }
+  return out;
+}
+function tabelaGenero(g){
+  const st=classGenero(g);
+  const pc=i=>['p1','p2','p3'][i]||'pn';
+  return `<div class="card">
+    <div class="card-header">
+      <span class="card-title" style="margin:0;"><span class="g ${g==='F'?'gf':'gm'}">${GEN[g].sym}</span> ${GEN[g].rot}</span>
+      <span class="muted">vitórias · dif. de jogos · confronto direto</span>
+    </div>
+    <table class="cl-table">
+      <thead><tr><th>#</th><th>Jogador</th><th class="r">V</th><th class="r">D</th><th class="r">JG</th><th class="r">JL</th><th class="r">Dif.</th></tr></thead>
+      <tbody>${st.map((s,i)=>{
+        const dif=s.jg-s.jl;
+        return `<tr>
+          <td><span class="pos-badge ${pc(i)}">${i+1}</span></td>
+          <td style="font-weight:600;">${esc(nomeOf(s.idx))}</td>
+          <td class="r pos">${s.v}</td>
+          <td class="r">${s.d}</td><td class="r">${s.jg}</td><td class="r">${s.jl}</td>
+          <td class="r ${dif>=0?'pos':'neg'}" style="font-weight:600;">${dif>=0?'+':''}${dif}</td>
+        </tr>`;}).join('')}</tbody>
+    </table>
+  </div>`;
+}
+function renderClass(){
+  const cont=document.getElementById('class-container');
+  if(!inscricoesFechadas||!rounds.length||!rounds.some(r=>r.matches.some(m=>m.done))){
+    cont.innerHTML='<div class="empty">Regista resultados para ver a classificação.</div>';return;
+  }
+  const completo=rounds.length===N_RONDAS&&rounds.every(r=>r.matches.every(m=>m.done));
+  let strip='';
+  if(completo){
+    const f=classGenero('F')[0],m=classGenero('M')[0];
+    const lin=s=>`${simb(s.idx)} ${esc(nomeOf(s.idx))} — ${s.v} vitórias (${s.jg-s.jl>=0?'+':''}${s.jg-s.jl})`;
+    strip=`<div class="winner-strip">🏆 Vencedores da jornada<br>${lin(f)}<br>${lin(m)}</div>`;
+  }
+  cont.innerHTML=strip+`<div class="class-grid">${tabelaGenero('F')}${tabelaGenero('M')}</div>`;
+}
+
+// ── ESTADO (leitura, comum aos dois ficheiros) ──
+function applyState(s){
+  if(!s)return;
+  localVersion=s.v||0;
+  nCampos=s.nc===3?3:4;
+  senhoras=(s.f||[]).map(n=>({nome:n}));
+  cavalheiros=(s.m||[]).map(n=>({nome:n}));
+  supF=(s.sf||[]).map(n=>({nome:n}));
+  supM=(s.sm||[]).map(n=>({nome:n}));
+  inscricoesFechadas=!!s.fe&&senhoras.length===nPG()&&cavalheiros.length===nPG();
+  rounds=(s.rd||[]).map(r=>({matches:(r.m||[]).map(m=>({campo:m.c,pair1:m.p1,pair2:m.p2,scores:m.s||[0,0],done:!!m.d,repetiu:!!m.rp}))}));
+  if(inscricoesFechadas){rascF=pad(senhoras.concat(supF));rascM=pad(cavalheiros.concat(supM));}
+}
+// cache:'no-store' evita que o browser ou um proxy sirva uma leitura antiga.
+const GET_OPTS={headers:{'X-Access-Key':JSONBIN_KEY},cache:'no-store'};
+// Lê o corpo do erro para o alerta dizer o que o jsonbin respondeu.
+function erroHttp(r){
+  return r.text().catch(()=>'').then(t=>{throw new Error('HTTP '+r.status+(t?' — '+t.slice(0,160):''));});
+}
+const AVISO_BIN='⚠ Bin por configurar: cria o bin no jsonbin.io (estado inicial {"f":[],"m":[],"fe":0,"rd":[],"v":0}) e põe o ID na constante BIN_ID, nos dois ficheiros.';
+
+// ── INSCRIÇÕES (só leitura) ──
+function renderInscricoes(){
+  const info=document.getElementById('estado-info');
+  if(!inscricoesFechadas){
+    info.textContent='Inscrições ainda por fechar.';
+    document.getElementById('sec-ordem').style.display='none';
+  } else {
+    const nd=rounds.reduce((a,r)=>a+r.matches.filter(m=>m.done).length,0);
+    const nt=rounds.reduce((a,r)=>a+r.matches.length,0);
+    info.textContent=`Inscrições fechadas · ${nCampos} campos · ${rounds.length} de ${N_RONDAS} rondas geradas · ${nd} de ${nt} partidas registadas.`;
+    atualizarSubtitulo(nCampos);
+    document.getElementById('sec-ordem').style.display='block';
+    renderOrdem();
+  }
+}
+
+// ── PERSISTÊNCIA (SÓ LEITURA) ──
+// Esta página nunca escreve no bin: só lê (GET).
+function autoSave(){/* só-leitura */}
+function loadState(cb){
+  if(!BIN_OK){if(cb)cb(false,new Error('bin por configurar'));return;}
+  fetch(BIN_URL+'/latest',GET_OPTS)
+    .then(r=>r.ok?r.json():erroHttp(r))
+    .then(d=>{if(d.record)applyState(d.record);if(cb)cb(true);})
+    .catch(e=>{
+      console.error('[mixto] falha ao ler do jsonbin',e);
+      if(cb)cb(false,e);
+    });
+}
+
+// ── ARRANQUE (só leitura) ──
+function reRender(){
+  renderInscricoes();
+  if(document.getElementById('tab-partidas').classList.contains('active')) renderPartidas();
+  if(document.getElementById('tab-class').classList.contains('active')) renderClass();
+}
+reRender();
+const hhmmss=n=>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+let ultimaLeituraOk=null;
+function reloadState(){
+  const el=document.getElementById('last-updated');
+  if(el) el.textContent='A actualizar...';
+  loadState((ok,e)=>{
+    if(ok){
+      reRender();
+      ultimaLeituraOk=new Date();
+      if(el){el.style.color='var(--ink-3)';el.textContent='Actualizado às '+hhmmss(ultimaLeituraOk);}
+    } else {
+      // Nunca fingir que actualizou: os dados no ecrã são os da última leitura boa.
+      if(el){
+        el.style.color='var(--down)';
+        el.textContent=ultimaLeituraOk
+          ? '⚠ Sem ligação — dados de '+hhmmss(ultimaLeituraOk)
+          : '⚠ Sem ligação ao servidor — sem dados';
+      }
+      showAlert(BIN_OK
+        ?'Não foi possível ler o estado do evento ('+e.message+'). O que está no ecrã pode estar desactualizado.'
+        :AVISO_BIN,'err',true);
+    }
+  });
+}
+reloadState();
+// 2 minutos em vez de 30 s: a página não precisa de mais, e o plano gratuito do
+// jsonbin tem limite mensal de pedidos que um separador esquecido aberto esgota.
+setInterval(reloadState,120000);
+
+</script>
+</body>
+</html>
